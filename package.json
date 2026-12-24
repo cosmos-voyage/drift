@@ -1,0 +1,29 @@
+{
+  "name": "drift",
+  "version": "0.1.0",
+  "description": "Lightweight self-hosted WebRTC P2P file, folder, and text transfer web app (LAN auto-discovery + 6-digit cross-network pairing)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cosmos-voyage/drift.git"
+  },
+  "homepage": "https://github.com/cosmos-voyage/drift",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/src/server/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && node --test dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.14",
+    "typescript": "^5.8.0"
+  }
+}

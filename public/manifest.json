@@ -1,0 +1,17 @@
+{
+  "name": "Drift — 随波快传",
+  "short_name": "Drift",
+  "description": "极轻量自托管 WebRTC 跨端 P2P 文件、文件夹与文字快传",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

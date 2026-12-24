@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drift · 随波快传</title>
+  <meta name="description" content="打开网页即用的跨端 P2P 文件、文件夹与文字快传（WebRTC DTLS 端到端加密，局域网自动发现 + 6 位跨网配对码）" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+          <circle cx="14" cy="15" r="10.5" stroke="currentColor" stroke-opacity="0.35" stroke-width="2"/>
+          <circle cx="14" cy="15" r="6.2" stroke="currentColor" stroke-opacity="0.78" stroke-width="2"/>
+          <circle cx="14" cy="15" r="2.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">drift</span>
+        <span class="brand-sub" data-i18n="brand.sub">随波快传</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="pill-btn" id="btn-pair">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span data-i18n="nav.pair">配对</span>
+      </button>
+
+      <button type="button" class="pill-btn" id="btn-room">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>
+        </svg>
+        <span id="room-btn-label" data-i18n="nav.room">房间</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-lang" aria-label="Switch language" title="中 / EN">
+        <span id="lang-label">EN</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle theme">
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Radar Stage -->
+  <main class="stage" id="radar-stage">
+    <div class="radar-rings" aria-hidden="true">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+      <div class="ring ring-4"></div>
+    </div>
+
+    <section class="peers-layer" aria-live="polite">
+      <div class="peers-grid" id="peers-grid"></div>
+
+      <div class="empty-state" id="empty-state">
+        <h1 class="empty-title" data-i18n="empty.title">在另一台设备上打开此页面即可互传</h1>
+        <p class="empty-desc" data-i18n="empty.desc">同局域网自动发现 · 跨网络使用 6 位配对码 · 全程 WebRTC 端到端直连加密</p>
+        <div class="empty-actions">
+          <button type="button" class="primary-btn" id="btn-empty-pair" data-i18n="empty.pairBtn">生成配对码</button>
+          <button type="button" class="ghost-btn" id="btn-empty-room" data-i18n="empty.roomBtn">加入临时房间</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Self Identity Capsule -->
+    <div class="self-dock">
+      <div class="self-card">
+        <div class="self-avatar" id="self-avatar" aria-hidden="true"></div>
+        <div class="self-meta">
+          <div class="self-label-row">
+            <span class="status-dot" id="conn-dot"></span>
+            <span class="self-label" id="conn-label" data-i18n="status.connecting">正在连接…</span>
+            <span class="room-chip" id="active-room-chip" hidden></span>
+          </div>
+          <button type="button" class="self-name-btn" id="btn-edit-name" title="Click to rename">
+            <span id="self-name">—</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="self-hint" data-i18n="self.hint">点击设备发送文件，或直接将文件 / 文件夹拖拽到设备气泡上</p>
+    </div>
+  </main>
+
+  <!-- Hidden file & folder pickers -->
+  <input type="file" id="file-input" multiple hidden />
+  <input type="file" id="folder-input" webkitdirectory multiple hidden />
+
+  <!-- Passphrase Auth Modal -->
+  <div class="modal-backdrop" id="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h2 id="auth-modal-title" data-i18n="auth.title">需要访问口令</h2>
+      </div>
+      <form id="auth-form" class="modal-body">
+        <p class="modal-desc" data-i18n="auth.desc">此 Drift 站点已开启访问保护，请输入口令进入。</p>
+        <input type="password" id="auth-password-input" class="text-input" autocomplete="current-password" required />
+        <p class="form-error" id="auth-error" hidden></p>
+        <div class="modal-footer">
+          <button type="submit" class="primary-btn full-width" data-i18n="auth.submit">进入</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6-Digit Pairing & Saved Devices Modal -->
+  <div class="modal-backdrop" id="pair-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pair-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="pair-modal-title" data-i18n="pair.title">跨网络设备配对</h2>
+        <button type="button" class="icon-btn" data-close="pair-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" data-i18n="pair.desc">不同网络（如 5G 手机与办公室电脑）输入 6 位配对码即可永久建立直连发现，密钥仅保存在本地浏览器。</p>
+
+        <div class="pair-code-box">
+          <div class="pair-code-value" id="pair-code-display">——— ———</div>
+          <div class="pair-code-meta">
+            <span id="pair-code-timer" data-i18n="pair.ready">点击生成 6 位配对码</span>
+            <div class="pair-code-btns">
+              <button type="button" class="ghost-btn btn-sm" id="btn-pair-generate" data-i18n="pair.generate">生成</button>
+              <button type="button" class="ghost-btn btn-sm" id="btn-pair-copy" hidden data-i18n="pair.copy">复制</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="pair-join-form" class="inline-form">
+          <input
+            type="text"
+            id="pair-code-input"
+            class="text-input code-input"
+            inputmode="numeric"
+            maxlength="6"
+            pattern="\d{6}"
+            placeholder="000000"
+            data-i18n-placeholder="pair.placeholder"
+            aria-label="6-digit pair code"
+          />
+          <button type="submit" class="primary-btn" data-i18n="pair.joinBtn">配对</button>
+        </form>
+        <p class="form-error" id="pair-error" hidden></p>
+
+        <div class="saved-section" id="saved-pairs-section" hidden>
+          <h3 class="section-mini-title" data-i18n="pair.savedTitle">已配对设备</h3>
+          <ul class="saved-list" id="saved-pairs-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ad-hoc Public Room Modal -->
+  <div class="modal-backdrop" id="room-modal" hidden role="dialog" aria-modal="true" aria-labelledby="room-modal-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h2 id="room-modal-title" data-i18n="room.title">临时共享房间</h2>
+        <button type="button" class="icon-btn" data-close="room-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" data-i18n="room.desc">输入相同的房间码（4–12 位字母或数字）即可临时跨网互传，不写入本地永久配对列表。</p>
+        <form id="room-join-form" class="inline-form">
+          <input
+            type="text"
+            id="room-code-input"
+            class="text-input code-input"
+            maxlength="12"
+            placeholder="ROOM1"
+            aria-label="Room code"
+          />
+          <button type="submit" class="primary-btn" data-i18n="room.joinBtn">加入</button>
+        </form>
+        <p class="form-error" id="room-error" hidden></p>
+        <div class="modal-footer split" id="room-active-actions" hidden>
+          <button type="button" class="ghost-btn" id="btn-room-copy-link" data-i18n="room.copyLink">复制房间链接</button>
+          <button type="button" class="danger-btn" id="btn-room-leave" data-i18n="room.leave">离开房间</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send Text Modal -->
+  <div class="modal-backdrop" id="text-send-modal" hidden role="dialog" aria-modal="true" aria-labelledby="text-send-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="text-send-title" data-i18n="text.sendTitle">发送文字</h2>
+        <button type="button" class="icon-btn" data-close="text-send-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="text-send-form" class="modal-body">
+        <p class="modal-desc" id="text-send-target"></p>
+        <textarea id="text-send-input" class="text-area" rows="5" placeholder="粘贴链接、代码或任意文字…"></textarea>
+        <div class="modal-footer">
+          <button type="button" class="ghost-btn" data-close="text-send-modal" data-i18n="common.cancel">取消</button>
+          <button type="submit" class="primary-btn" data-i18n="common.send">发送</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receive Text Modal -->
+  <div class="modal-backdrop" id="text-recv-modal" hidden role="dialog" aria-modal="true" aria-labelledby="text-recv-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="text-recv-title" data-i18n="text.recvTitle">收到文字</h2>
+        <button type="button" class="icon-btn" data-close="text-recv-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="text-recv-from"></p>
+        <pre class="received-text-box" id="text-recv-content"></pre>
+        <div class="modal-footer">
+          <button type="button" class="ghost-btn" data-close="text-recv-modal" data-i18n="common.close">关闭</button>
+          <button type="button" class="primary-btn" id="btn-text-copy" data-i18n="text.copy">复制文字</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming File Offer Modal -->
+  <div class="modal-backdrop" id="offer-modal" hidden role="dialog" aria-modal="true" aria-labelledby="offer-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="offer-title" data-i18n="offer.title">收到文件请求</h2>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="offer-from"></p>
+        <ul class="file-list" id="offer-file-list"></ul>
+        <p class="offer-total" id="offer-total"></p>
+        <div class="modal-footer split">
+          <button type="button" class="ghost-btn" id="btn-offer-reject" data-i18n="offer.decline">拒绝</button>
+          <button type="button" class="primary-btn" id="btn-offer-accept" data-i18n="offer.accept">接收</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Transfer Progress Modal -->
+  <div class="modal-backdrop" id="progress-modal" hidden role="dialog" aria-modal="true" aria-labelledby="progress-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h2 id="progress-title" data-i18n="progress.title">正在传输</h2>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="progress-subtitle"></p>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-bar"></div>
+        </div>
+        <div class="progress-stats">
+          <span id="progress-pct">0%</span>
+          <span id="progress-speed">—</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="ghost-btn" id="btn-progress-cancel" data-i18n="common.cancel">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Device Modal -->
+  <div class="modal-backdrop" id="rename-modal" hidden role="dialog" aria-modal="true" aria-labelledby="rename-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h2 id="rename-title" data-i18n="rename.title">修改本机名称</h2>
+        <button type="button" class="icon-btn" data-close="rename-modal" aria-label="Close">✕</button>
+      </div>
+      <form id="rename-form" class="modal-body">
+        <input type="text" id="rename-input" class="text-input" maxlength="32" required />
+        <div class="modal-footer">
+          <button type="button" class="ghost-btn" data-close="rename-modal" data-i18n="common.cancel">取消</button>
+          <button type="submit" class="primary-btn" data-i18n="common.save">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
