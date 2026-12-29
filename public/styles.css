@@ -889,6 +889,20 @@ textarea:focus-visible {
 }
 
 @media (max-width: 640px) {
+  body {
+    background-attachment: scroll;
+  }
+  .ambient-orb {
+    filter: blur(64px);
+  }
+  .pill-btn,
+  .icon-btn,
+  .modal-card,
+  .peer-card,
+  .toast {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
   .topbar {
     padding: 12px 14px;
   }
