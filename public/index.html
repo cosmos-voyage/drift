@@ -8,10 +8,32 @@
   <meta name="theme-color" content="#090d16" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=2" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
+    <svg class="sky-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="dsg-b"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#bae6fd" stop-opacity="0"/></radialGradient>
+        <radialGradient id="dsg-p"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="100%" stop-color="#fbcfe8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="dsg-g"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="188" cy="148" r="18" fill="url(#dsg-b)" opacity="0.52" class="twinkle-a"/>
+      <circle cx="1212" cy="134" r="20" fill="url(#dsg-p)" opacity="0.48" class="twinkle-b"/>
+      <circle cx="1064" cy="610" r="16" fill="url(#dsg-g)" opacity="0.44" class="twinkle-a"/>
+      <g class="twinkle-a" fill="#e0f2fe"><path d="M188 134l2 12 12 2-12 2-2 12-2-12-12-2 12-2z"/></g>
+      <g class="twinkle-b" fill="#fce7f3"><path d="M1212 120l2.2 11.8 11.8 2.2-11.8 2.2-2.2 11.8-2.2-11.8-11.8-2.2 11.8-2.2z"/></g>
+      <g fill="#fff">
+        <circle cx="72" cy="84" r="1.2" opacity="0.8"/><circle cx="312" cy="96" r="1.3" fill="#fde68a" opacity="0.72"/>
+        <circle cx="448" cy="118" r="1.1" fill="#ddd6fe" opacity="0.76"/><circle cx="624" cy="58" r="1.0" opacity="0.65"/>
+        <circle cx="812" cy="92" r="1.4" fill="#bae6fd" opacity="0.78"/><circle cx="964" cy="72" r="1.1" opacity="0.72"/>
+        <circle cx="1112" cy="162" r="1.3" fill="#fbcfe8" opacity="0.68"/><circle cx="1352" cy="186" r="1.4" opacity="0.8"/>
+        <circle cx="108" cy="402" r="1.2" fill="#bae6fd" opacity="0.66"/><circle cx="242" cy="596" r="1.0" opacity="0.6"/>
+        <circle cx="1312" cy="468" r="1.3" fill="#fde68a" opacity="0.7"/><circle cx="1188" cy="724" r="1.1" opacity="0.65"/>
+        <circle cx="184" cy="768" r="1.4" fill="#ddd6fe" opacity="0.68"/><circle cx="512" cy="812" r="1.1" opacity="0.6"/>
+        <circle cx="868" cy="792" r="1.3" fill="#bae6fd" opacity="0.7"/><circle cx="1364" cy="796" r="1.2" fill="#fbcfe8" opacity="0.68"/>
+      </g>
+    </svg>
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
   </div>
@@ -33,6 +55,9 @@
     </div>
 
     <div class="topbar-actions">
+      <a class="pill-btn" id="back-home-link" href="https://www.cosmos-voyage.top/" style="text-decoration:none;">
+        <span>← 星图</span>
+      </a>
       <button type="button" class="pill-btn" id="btn-pair">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
@@ -300,5 +325,15 @@
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
   <script type="module" src="/js/app.js"></script>
+  <script>
+    (function () {
+      var el = document.getElementById("back-home-link");
+      if (!el) return;
+      var h = (window.location.hostname || "").toLowerCase();
+      if (h === "localhost" || h === "127.0.0.1" || /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) {
+        el.href = "http://192.168.31.188:18080/";
+      }
+    })();
+  </script>
 </body>
 </html>
